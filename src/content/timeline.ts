@@ -18,7 +18,7 @@ export function timelineFor(deadlines: Deadlines): TimelineEvent[] {
     {
       title: "Official awareness session",
       body: "Kickoff session covering the competition roadmap, categories, rules, Semi-Finals, Finale, and Q&A.",
-      at: "2026-12-12T19:00:00+05:30",
+      at: "2026-12-20T19:00:00+05:30",
     },
     {
       title: "Proposal submissions open",
