@@ -51,7 +51,7 @@ export function Dashboard({ team, comp }: { team: TeamDetail; comp: CompetitionS
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
-          <ProposalPanel state={proposalPanel(team, live)} now={now} />
+          <ProposalPanel state={proposalPanel(team, live)} now={now} category={team.category} />
           {!proposalOnly && <PrototypePanel state={prototypePanel(team, live)} now={now} />}
         </div>
         <div className="lg:sticky lg:top-6">

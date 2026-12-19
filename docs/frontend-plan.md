@@ -123,7 +123,7 @@ A wide band right under the hero. **It changes with the competition's state**, r
 |---|---|---|
 | Before registration | Registration ends in (countdown), with the opening and closing dates | Register |
 | Registration open | Registration ends in (countdown), with the closing date | Register |
-| Proposal round | Proposal round is live: due 30 July, 11:59 PM | Submit proposal (→ team portal) · Download template |
+| Proposal round | Proposal round is live: due 30 July, 11:59 PM | Submit proposal (→ team portal) · Proposal templates (→ Downloads) |
 | Shortlisting | Proposals are in. Shortlist announced on 20 August | Follow on WhatsApp |
 | Prototype round | Shortlisted teams: prototypes due 30 September | Submit prototype (→ team portal) |
 | After the finale | See you at SLIoT 2028 | Browse memories |
@@ -239,6 +239,7 @@ These follow the product side of the design system: same tokens and fonts, calme
   - **Status tracker:** Registered → Proposal → Shortlist → Prototype → Finals, with the current stage glowing. A not-shortlisted team's tracker stops at Shortlist. Finals lights up for `finalist` teams and is otherwise an upcoming milestone with the finale date. During the proposal phase (no shortlist result yet and the proposal deadline ahead) it shows only Registered → Proposal, and the prototype panel is hidden.
   - **Team card:** members and institution.
   - **Proposal panel:**
+    - A download for the proposal template of the team's category (School, or University and Open). A Downloads section on the public page, under the live callout, offers the delegate booklet and both templates.
     - A drag-and-drop zone that only accepts PDFs of at most 10 MB.
     - Upload progress.
     - The current file with version and time, plus earlier versions.

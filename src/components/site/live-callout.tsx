@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LiveDot } from "@/components/site/live-dot";
 import { RegistrationCountdown } from "@/components/site/registration-countdown";
 import { SocialIcon } from "@/components/site/social-icon";
-import { proposalTemplateUrl, type Deadlines } from "@/content/deadlines";
+import type { Deadlines } from "@/content/deadlines";
 import { routes } from "@/content/navigation";
 import { whatsappChannel } from "@/content/socials";
 import {
@@ -29,7 +29,6 @@ const whatsapp: Action = {
   icon: "whatsapp",
   external: true,
 };
-const template: Action = { label: "Download proposal template", href: proposalTemplateUrl, kind: "secondary", icon: "download" };
 
 /** What the callout says once registration has closed (before that it is a countdown) */
 export function calloutContent(stage: LaterStage, d: Deadlines, portalOpen = true): CalloutContent {
@@ -40,8 +39,8 @@ export function calloutContent(stage: LaterStage, d: Deadlines, portalOpen = tru
           status: "Registration has closed",
           date: d.proposalOpens,
           headline: `Proposal submissions open ${formatDayMonth(d.proposalOpens)}, ${formatTime(d.proposalOpens)}`,
-          body: "Registered teams can then log in to the team portal and upload their proposal. Get it ready with the template.",
-          actions: [whatsapp, template],
+          body: "Registered teams can then log in to the team portal and upload their proposal. Get it ready with the template below.",
+          actions: [whatsapp],
         };
       }
       return {
@@ -49,7 +48,7 @@ export function calloutContent(stage: LaterStage, d: Deadlines, portalOpen = tru
         date: d.proposalDue,
         headline: `Proposal submissions close ${formatDayMonth(d.proposalDue)}, ${formatTime(d.proposalDue)}`,
         body: "Upload your proposal as one PDF from the team portal. You can replace it until the deadline; the latest version is the one judged.",
-        actions: [{ label: "Submit proposal", href: routes.teamPortal, kind: "primary", icon: "arrow" }, template],
+        actions: [{ label: "Submit proposal", href: routes.teamPortal, kind: "primary", icon: "arrow" }],
       };
     case "shortlisting":
       return {
@@ -152,7 +151,7 @@ export function LiveCallout({ stage, now, deadlines }: { stage: Stage; now: Date
                 {a.label}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-            ) : a.href.startsWith("#") || a.href.endsWith(".docx") ? (
+            ) : a.href.startsWith("#") ? (
               <a href={a.href}>{a.label}</a>
             ) : (
               <Link href={a.href}>{a.label}</Link>

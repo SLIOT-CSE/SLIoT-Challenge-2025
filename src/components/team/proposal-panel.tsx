@@ -2,9 +2,11 @@
 
 import { useRef, useState, type DragEvent } from "react";
 import { AlertCircle, CheckCircle2, FileText, Lock, UploadCloud, X } from "lucide-react";
+import { DownloadButton } from "@/components/site/download-button";
+import { proposalTemplateFor } from "@/content/downloads";
 import { Button } from "@/components/ui/button";
 import { NetworkError, uploadProposal, type Submission } from "@/lib/data";
-import { MAX_PROPOSAL_BYTES } from "@/lib/team-rules";
+import { MAX_PROPOSAL_BYTES, type CategoryId } from "@/lib/team-rules";
 import { cn } from "@/lib/utils";
 import { Countdown } from "./countdown";
 import { checkProposalFile, formatBytes, formatWhen, readHeader, type ProposalPanelState } from "./portal";
@@ -17,7 +19,7 @@ type Upload =
   | { kind: "done"; version: number };
 
 /** The proposal: where it stands, the drop zone (until it locks), and every earlier version */
-export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: number }) {
+export function ProposalPanel({ state, now, category }: { state: ProposalPanelState; now: number; category: CategoryId }) {
   const [upload, setUpload] = useState<Upload>({ kind: "idle" });
   const [dragging, setDragging] = useState(false);
   const controller = useRef<AbortController | null>(null);
@@ -77,6 +79,8 @@ export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: 
         </div>
         <Countdown dueAt={state.dueAt} now={now} remainingOnly />
       </div>
+
+      {state.canUpload && <DownloadButton item={proposalTemplateFor(category)} label="Download proposal template" />}
 
       <CurrentFile current={state.current} />
 
