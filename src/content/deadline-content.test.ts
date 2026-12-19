@@ -18,9 +18,9 @@ describe("content built from the deadlines", () => {
     expect(events.indexOf(due)).toBeGreaterThan(events.findIndex((e) => e.title === "Video submissions open"));
   });
 
-  it("includes the 13 updated timeline milestones", () => {
+  it("includes the 12 timeline milestones", () => {
     const events = timelineFor(deadlines);
-    expect(events).toHaveLength(13);
+    expect(events).toHaveLength(12);
     expect(events.some((e) => e.title === "Semi-finals" && e.body.includes("same day"))).toBe(true);
     expect(events.at(-1)).toMatchObject({ title: "SLIoT '27 Awarding Ceremony", dateTba: true });
     for (const removed of [

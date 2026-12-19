@@ -31,11 +31,6 @@ export function timelineFor(deadlines: Deadlines): TimelineEvent[] {
       at: "2027-01-02T19:00:00+05:30",
     },
     {
-      title: "Registrations close",
-      body: "Final day to register a team for SLIoT '27. Registered teams submit their proposals from the team portal until the submission cutoff.",
-      at: deadlines.registrationCloses,
-    },
-    {
       title: "Proposal submissions close",
       body: `Upload your completed proposal as one PDF from the team portal before ${formatTime(deadlines.proposalDue)}.`,
       at: deadlines.proposalDue,
