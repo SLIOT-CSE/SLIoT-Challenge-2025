@@ -39,7 +39,7 @@ export function calloutContent(stage: LaterStage, d: Deadlines, portalOpen = tru
           status: "Registration has closed",
           date: d.proposalOpens,
           headline: `Proposal submissions open ${formatDayMonth(d.proposalOpens)}, ${formatTime(d.proposalOpens)}`,
-          body: "Registered teams can then log in to the team portal and upload their proposal. Get it ready with the template below.",
+          body: "Registered teams can then log in to the team portal and upload their proposal. Get it ready with the template for your category.",
           actions: [whatsapp],
         };
       }
