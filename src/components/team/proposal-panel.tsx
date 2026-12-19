@@ -80,7 +80,11 @@ export function ProposalPanel({ state, now, category }: { state: ProposalPanelSt
         <Countdown dueAt={state.dueAt} now={now} remainingOnly />
       </div>
 
-      {state.canUpload && <DownloadButton item={proposalTemplateFor(category)} label="Download proposal template" />}
+      {state.canUpload && (
+        <div className="self-start max-sm:self-stretch">
+          <DownloadButton item={proposalTemplateFor(category)} label="Download proposal template" />
+        </div>
+      )}
 
       <CurrentFile current={state.current} />
 

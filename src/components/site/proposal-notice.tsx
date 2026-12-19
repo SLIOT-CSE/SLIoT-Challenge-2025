@@ -5,6 +5,7 @@ import { proposalTemplates } from "@/content/downloads";
 import type { Deadlines } from "@/content/deadlines";
 import { formatDayMonth, formatTime, teamPortalOpen } from "@/lib/competition";
 import { Button } from "@/components/ui/button";
+import { AuroraSignalBackdrop } from "@/components/site/aurora-signal-backdrop";
 import { DownloadButton } from "@/components/site/download-button";
 import { LiveDot } from "@/components/site/live-dot";
 
@@ -17,8 +18,9 @@ export function ProposalNotice({ now, deadlines }: { now: Date; deadlines: Deadl
   const open = teamPortalOpen(now, deadlines);
 
   return (
-    <section id="proposals" aria-labelledby="proposals-title" className="scroll-mt-24 px-4 pt-10 sm:px-8 lg:pt-14">
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 rounded-panel bg-night p-6 text-center ring-1 ring-mint/50 sm:p-8">
+    <section id="proposals" aria-labelledby="proposals-title" className="relative isolate scroll-mt-24 px-4 py-16 sm:px-8 lg:py-24">
+      <AuroraSignalBackdrop />
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 rounded-panel bg-night/85 p-6 text-center ring-1 ring-mint/50 sm:p-8">
         <div className="flex flex-col items-center gap-2">
           <h2 id="proposals-title" className="text-balance text-title font-semibold text-foam sm:text-[1.625rem] sm:leading-tight">
             {open && <LiveDot />}{" "}
