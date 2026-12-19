@@ -241,6 +241,7 @@ These follow the product side of the design system: same tokens and fonts, calme
   - **Proposal panel:**
     - A download for the proposal template of the team's category (School, or University and Open). On the public page, a proposal notice under the hero (until the proposal deadline) offers both templates and, once the portal is open, "Submit your proposal"; it replaces the live callout during the proposal round. Each category card offers the delegate booklet.
     - A drag-and-drop zone that only accepts PDFs of at most 10 MB.
+    - A confirmation (file name and size) before anything is sent.
     - Upload progress.
     - The current file with version and time, plus earlier versions.
     - The time remaining until the deadline (the date itself is read only by screen readers).

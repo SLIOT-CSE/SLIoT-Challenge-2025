@@ -20,8 +20,11 @@ export function StatusTracker({ stage, finaleAt, proposalOnly }: { stage: TeamSt
     <nav aria-label="Your progress">
       <ol className={cn("grid gap-1 sm:gap-3", proposalOnly ? "mx-auto max-w-md grid-cols-2" : "grid-cols-5")}>
         {steps.map((step, i) => {
+          // In the proposal phase, step 2 is something to do now, not something to wait for
           const note =
-            step.id === "finals" && step.status === "upcoming" ? `Finale ${formatDayMonth(finaleAt)}` : STATUS_TEXT[step.status];
+            proposalOnly && step.id === "proposal" && step.status === "upcoming"
+              ? "Open now"
+              : step.id === "finals" && step.status === "upcoming" ? `Finale ${formatDayMonth(finaleAt)}` : STATUS_TEXT[step.status];
           return (
             <li
               key={step.id}
