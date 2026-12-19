@@ -14,7 +14,3 @@ export const deadlines = {
 } as const;
 
 export type Deadlines = { [K in keyof typeof deadlines]: string };
-
-/** The proposal template offered from the callout and the FAQ.
- *  TODO(2027): points at the 2025 template until the 2027 one is ready. */
-export const proposalTemplateUrl = "/SLIoT%20Challenge%20-%202025%20Project%20Proposal%20Template.docx";
