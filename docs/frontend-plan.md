@@ -236,16 +236,16 @@ These follow the product side of the design system: same tokens and fonts, calme
 
 - **Login:** one field for the team code, formatted as you type (`SL27-XXXX-XXXX`). Plus "Forgot your code?", which asks for the leader email and gives the same neutral reply whether or not it exists.
 - **Dashboard:**
-  - **Status tracker:** Registered → Proposal → Shortlist → Prototype → Finals, with the current stage glowing. A not-shortlisted team's tracker stops at Shortlist. Finals lights up for `finalist` teams and is otherwise an upcoming milestone with the finale date.
+  - **Status tracker:** Registered → Proposal → Shortlist → Prototype → Finals, with the current stage glowing. A not-shortlisted team's tracker stops at Shortlist. Finals lights up for `finalist` teams and is otherwise an upcoming milestone with the finale date. During the proposal phase (no shortlist result yet and the proposal deadline ahead) it shows only Registered → Proposal, and the prototype panel is hidden.
   - **Team card:** members and institution.
   - **Proposal panel:**
     - A drag-and-drop zone that only accepts PDFs of at most 10 MB.
     - Upload progress.
     - The current file with version and time, plus earlier versions.
-    - The deadline countdown.
+    - The time remaining until the deadline (the date itself is read only by screen readers).
     - It locks after the deadline.
   - **Prototype panel:**
-    - Locked with an explanation until the team is shortlisted.
+    - Hidden during the proposal phase; then locked with an explanation until the team is shortlisted.
     - Once shortlisted: a YouTube link field with a live preview thumbnail when the link is valid, and its own deadline.
 - **States:** before the proposal round, uploading, upload failed, file too big or not a PDF, deadline passed, not shortlisted (a kind message with no prototype panel), shortlisted.
 

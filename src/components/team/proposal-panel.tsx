@@ -75,15 +75,8 @@ export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: 
             version is the one judged.
           </p>
         </div>
-        <Countdown dueAt={state.dueAt} now={now} />
+        <Countdown dueAt={state.dueAt} now={now} remainingOnly />
       </div>
-
-      {state.early && state.canUpload && (
-        <p className="rounded-control bg-deep/60 p-4 text-small text-haze ring-1 ring-edge ring-inset">
-          You don&apos;t have to wait: you can upload now and replace it any time before{" "}
-          <strong className="font-semibold text-foam">{formatWhen(state.dueAt)}</strong>.
-        </p>
-      )}
 
       <CurrentFile current={state.current} />
 

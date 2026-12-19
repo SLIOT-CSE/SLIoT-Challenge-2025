@@ -10,6 +10,7 @@ import {
   countdownTone,
   formatBytes,
   formatCountdown,
+  inProposalPhase,
   formatWait,
   formatWhen,
   proposalPanel,
@@ -85,16 +86,16 @@ describe("trackerFor", () => {
 });
 
 describe("proposalPanel", () => {
-  it("allows uploads during registration, and says it is early", () => {
+  it("allows uploads during registration", () => {
     const p = proposalPanel(team("registered"), at("registration"));
-    expect(p).toMatchObject({ canUpload: true, lock: null, early: true });
+    expect(p).toMatchObject({ canUpload: true, lock: null });
   });
 
   it("allows uploads and replacements during the proposal round", () => {
     const old = submission({ id: 1, version: 1, isCurrent: false });
     const now = submission({ id: 2, version: 2 });
     const p = proposalPanel(team("proposal_submitted", [now, old]), at("proposal"));
-    expect(p).toMatchObject({ canUpload: true, lock: null, early: false });
+    expect(p).toMatchObject({ canUpload: true, lock: null });
     expect(p.current?.version).toBe(2);
     expect(p.history.map((s) => s.version)).toEqual([1]);
   });
@@ -113,6 +114,15 @@ describe("proposalPanel", () => {
 
   it("is a deadline lock, not a decided lock, when both apply", () => {
     expect(proposalPanel(team("finalist"), at("finale")).lock).toBe("deadline");
+  });
+});
+
+describe("proposal phase", () => {
+  it("covers undecided teams until the proposal deadline, showing only two tracker steps", () => {
+    expect(inProposalPhase(team("registered"), at("proposal"))).toBe(true);
+    expect(inProposalPhase(team("registered"), at("shortlisting"))).toBe(false);
+    expect(inProposalPhase(team("shortlisted"), at("proposal"))).toBe(false);
+    expect(trackerFor("registered", true).map((s) => s.id)).toEqual(["registered", "proposal"]);
   });
 });
 

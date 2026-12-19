@@ -39,11 +39,12 @@ const CURRENT: Record<TeamStage, TrackerId> = {
   finalist: "finals",
 };
 
-export function trackerFor(stage: TeamStage): TrackerStep[] {
+/** `proposalOnly`: during the proposal phase the later rounds are left out */
+export function trackerFor(stage: TeamStage, proposalOnly = false): TrackerStep[] {
   const at = ORDER.indexOf(CURRENT[stage]);
   const stopped = stage === "not_shortlisted";
 
-  return ORDER.map((id, i) => {
+  return ORDER.slice(0, proposalOnly ? 2 : ORDER.length).map((id, i) => {
     let status: TrackerStatus;
     if (i < at) status = "done";
     else if (i === at) status = stopped ? "stopped" : "current";
@@ -67,12 +68,15 @@ export interface ProposalPanelState {
    * proposal is final. Null while uploads are open.
    */
   lock: ProposalLock;
-  /** Registration is still open: an early upload is allowed, and the panel says so */
-  early: boolean;
   dueAt: string;
   current: Submission | null;
   /** Older versions, newest first */
   history: Submission[];
+}
+
+/** Uploads are still open and the team has no shortlist result yet */
+export function inProposalPhase(team: TeamDetail, comp: CompetitionState): boolean {
+  return BEFORE_DECISION.includes(team.stage) && comp.now <= Date.parse(comp.deadlines.proposalDue);
 }
 
 export function proposalPanel(team: TeamDetail, comp: CompetitionState): ProposalPanelState {
@@ -86,7 +90,6 @@ export function proposalPanel(team: TeamDetail, comp: CompetitionState): Proposa
   return {
     canUpload: lock === null,
     lock,
-    early: comp.stage === "registration" || comp.stage === "before-registration",
     dueAt,
     current: team.proposal,
     history: proposals.filter((s) => !s.isCurrent),

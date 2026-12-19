@@ -7,7 +7,7 @@ import type { CompetitionState, TeamDetail } from "@/lib/data";
 import { logout } from "@/lib/data";
 import { ProposalPanel } from "./proposal-panel";
 import { PrototypePanel } from "./prototype-panel";
-import { formatWhen, proposalPanel, prototypePanel } from "./portal";
+import { formatWhen, inProposalPhase, proposalPanel, prototypePanel } from "./portal";
 import { StatusTracker } from "./status-tracker";
 import { TeamCard } from "./team-card";
 import { useLiveNow } from "./use-live-now";
@@ -17,6 +17,7 @@ export function Dashboard({ team, comp }: { team: TeamDetail; comp: CompetitionS
   // The clock keeps moving from the time the page loaded, so countdowns and locks stay current
   const now = useLiveNow(comp.now, 1000);
   const live: CompetitionState = { ...comp, now };
+  const proposalOnly = inProposalPhase(team, live);
   const [loggingOut, setLoggingOut] = useState(false);
 
   return (
@@ -43,7 +44,7 @@ export function Dashboard({ team, comp }: { team: TeamDetail; comp: CompetitionS
       </div>
 
       <div className="rounded-panel bg-night/60 p-5 ring-1 ring-edge ring-inset sm:p-8">
-        <StatusTracker stage={team.stage} finaleAt={comp.deadlines.finale} />
+        <StatusTracker stage={team.stage} finaleAt={comp.deadlines.finale} proposalOnly={proposalOnly} />
       </div>
 
       <StageBanner team={team} comp={comp} />
@@ -51,7 +52,7 @@ export function Dashboard({ team, comp }: { team: TeamDetail; comp: CompetitionS
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
           <ProposalPanel state={proposalPanel(team, live)} now={now} />
-          <PrototypePanel state={prototypePanel(team, live)} now={now} />
+          {!proposalOnly && <PrototypePanel state={prototypePanel(team, live)} now={now} />}
         </div>
         <div className="lg:sticky lg:top-6">
           <TeamCard team={team} />
