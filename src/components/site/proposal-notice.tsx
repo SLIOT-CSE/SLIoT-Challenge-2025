@@ -19,7 +19,7 @@ export function ProposalNotice({ now, deadlines }: { now: Date; deadlines: Deadl
 
   return (
     <section id="proposals" aria-labelledby="proposals-title" className="relative isolate scroll-mt-24 px-4 py-16 sm:px-8 lg:py-24">
-      <AuroraSignalBackdrop />
+      <AuroraSignalBackdrop particles={false} />
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 rounded-panel bg-night/85 p-6 text-center ring-1 ring-mint/50 sm:p-8">
         <div className="flex flex-col items-center gap-2">
           <h2 id="proposals-title" className="text-balance text-title font-semibold text-foam sm:text-[1.625rem] sm:leading-tight">
