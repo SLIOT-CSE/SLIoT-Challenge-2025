@@ -8,20 +8,30 @@ export type Download = {
   /** The button text */
   label: string;
   categories: CategoryId[];
-  /** TODO(2027): waiting for the final files. `size` is shown to people on mobile data, e.g. "1.5 MB" */
-  file: { href: string; format: "PDF" | "DOCX"; size: string } | null;
+  /** null while there is no file yet. */
+  file: { href: string } | null;
 };
 
 export const delegateBooklet: Download = {
   id: "delegate-booklet",
   label: "Download booklet",
   categories: ["school", "university", "open"],
-  file: null,
+  file: { href: "/downloads/SLIoT-2027-Delegate-Booklet.pdf" },
 };
 
 export const proposalTemplates: Download[] = [
-  { id: "proposal-school", label: "School template", categories: ["school"], file: null },
-  { id: "proposal-university-open", label: "University & Open template", categories: ["university", "open"], file: null },
+  {
+    id: "proposal-school",
+    label: "School template",
+    categories: ["school"],
+    file: { href: "/downloads/SLIoT-2027-Proposal-Template-School.docx" },
+  },
+  {
+    id: "proposal-university-open",
+    label: "University & Open template",
+    categories: ["university", "open"],
+    file: { href: "/downloads/SLIoT-2027-Proposal-Template-University-Open.docx" },
+  },
 ];
 
 export const proposalTemplateFor = (category: CategoryId): Download =>

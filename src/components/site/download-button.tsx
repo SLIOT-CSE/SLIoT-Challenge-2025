@@ -13,10 +13,7 @@ export function DownloadButton({ item, label = item.label }: { item: Download; l
   const content = (
     <>
       <DownloadIcon aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-      <span>
-        {label}
-        {item.file && ` (${item.file.format}, ${item.file.size})`}
-      </span>
+      <span>{label}</span>
     </>
   );
 

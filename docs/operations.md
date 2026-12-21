@@ -24,7 +24,6 @@ For the organizers running the live site. Written 2026-11-27, the day registrati
 | Check healthchecks.io after the first 02:30 backup | 28 November | First scheduled run |
 | Save `sliot.env` and the Google key in the password manager; enable Dependabot alerts | Now | Needed to rebuild the server |
 | Close the old Google registration form, pointing to the home page | Now | Some browsers still remember the old `/register` redirect |
-| Add the delegate booklet and both proposal templates (`src/content/downloads.ts`) | Before 21 December | The site says "Available soon" until then |
 | Give judges view access to the Drive folder | Before 11 January | They read proposals there |
 | Fix the home page wording after the prototype deadline (code change) | Before 6 February | It says "Finalists announced" from then, before the 27 February reveal |
 | Ask department IT for a DMARC record; set the Cloudflare billing alert | When possible | Email delivery; cost warning |
@@ -35,7 +34,7 @@ For the organizers running the live site. Written 2026-11-27, the day registrati
 |---|---|---|
 | 27 November to 18 December: registration | Confirmation emails; "forgot code" is unavailable until the portal opens | Check **Teams** and **Emails** daily. Resend a code from the team's details if asked |
 | 18 December, 11:59 pm | Registration closes | To extend it, change **Settings** before this time |
-| Before 21 December | Nothing | Add the booklet and proposal templates; announce when the portal opens |
+| Before 21 December | Nothing | Announce when the portal opens |
 | 21 December, 9:00 am | Team portal opens: login and proposal upload | Upload a real test proposal and check it in Drive (the first real upload from the server), then delete that team |
 | 21 December to 11 January | "Proposal received" email on each upload | Watch **Emails**; remind teams without a proposal |
 | 11 January, 11:59 pm | Proposal uploads lock | Export to Sheets or CSV for the judges |
