@@ -19,9 +19,9 @@ export function AuroraSignalBackdrop({ particles = true }: { particles?: boolean
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
+      className="backdrop-fade pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute inset-0 opacity-65">
+      <div className="absolute inset-0 opacity-90">
         <div className="aurora-band aurora-a" />
         <div className="aurora-band aurora-b" />
         <div className="aurora-band aurora-c" />

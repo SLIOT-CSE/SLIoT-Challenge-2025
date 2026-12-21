@@ -1,4 +1,4 @@
-/* Tailwind CSS 4. The theme lives here (CSS-first); there is no tailwind.config.js.
+﻿/* Tailwind CSS 4. The theme lives here (CSS-first); there is no tailwind.config.js.
    Fonts are loaded with next/font (src/app/fonts.ts), which sets the --nf-* variables
    on <html>; the --font-* theme tokens below point at them. */
 @import "tailwindcss";
@@ -595,4 +595,11 @@ html[data-hero-loading="true"] .intro-fade {
   .proposal-card {
     animation: none;
   }
+}
+
+/* Section backdrop edge: an eased fade over a quarter of the height at each end, so the glow
+dissolves into the page instead of ending in a straight line. */
+.backdrop-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.05) 4%, rgb(0 0 0 / 0.2) 9%, rgb(0 0 0 / 0.45) 15%, rgb(0 0 0 / 0.75) 21%, #000 27%, #000 73%, rgb(0 0 0 / 0.75) 79%, rgb(0 0 0 / 0.45) 85%, rgb(0 0 0 / 0.2) 91%, rgb(0 0 0 / 0.05) 96%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.05) 4%, rgb(0 0 0 / 0.2) 9%, rgb(0 0 0 / 0.45) 15%, rgb(0 0 0 / 0.75) 21%, #000 27%, #000 73%, rgb(0 0 0 / 0.75) 79%, rgb(0 0 0 / 0.45) 85%, rgb(0 0 0 / 0.2) 91%, rgb(0 0 0 / 0.05) 96%, transparent 100%);
 }
