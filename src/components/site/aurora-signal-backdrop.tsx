@@ -15,19 +15,19 @@ const TRACES: [a: number, b: number][] = [
  * Section backdrop matching the hero's cosmic particle nebula (QuantumNebula),
  * drifting aurora bands, blinking sensor nodes, and film grain, masked cleanly at top and bottom.
  */
-export function AuroraSignalBackdrop() {
+export function AuroraSignalBackdrop({ particles = true }: { particles?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
+      className="backdrop-fade pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute inset-0 opacity-65">
+      <div className="absolute inset-0 opacity-90">
         <div className="aurora-band aurora-a" />
         <div className="aurora-band aurora-b" />
         <div className="aurora-band aurora-c" />
       </div>
 
-      <HeroNebula />
+      {particles && <HeroNebula />}
 
       <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 100">
         {TRACES.map(([a, b]) => (

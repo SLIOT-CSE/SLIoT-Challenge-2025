@@ -2,33 +2,41 @@
 
 import { useRef, useState, type DragEvent } from "react";
 import { AlertCircle, CheckCircle2, FileText, Lock, UploadCloud, X } from "lucide-react";
+import { DownloadButton } from "@/components/site/download-button";
+import { proposalTemplateFor } from "@/content/downloads";
 import { Button } from "@/components/ui/button";
 import { NetworkError, uploadProposal, type Submission } from "@/lib/data";
-import { MAX_PROPOSAL_BYTES } from "@/lib/team-rules";
+import { MAX_PROPOSAL_BYTES, type CategoryId } from "@/lib/team-rules";
 import { cn } from "@/lib/utils";
 import { Countdown } from "./countdown";
 import { checkProposalFile, formatBytes, formatWhen, readHeader, type ProposalPanelState } from "./portal";
 
 type Upload =
   | { kind: "idle" }
+  | { kind: "confirm"; file: File }
   | { kind: "uploading"; file: File; progress: number }
   | { kind: "error"; message: string; retryFile?: File }
   | { kind: "cancelled" }
   | { kind: "done"; version: number };
 
 /** The proposal: where it stands, the drop zone (until it locks), and every earlier version */
-export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: number }) {
+export function ProposalPanel({ state, now, category }: { state: ProposalPanelState; now: number; category: CategoryId }) {
   const [upload, setUpload] = useState<Upload>({ kind: "idle" });
   const [dragging, setDragging] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const busy = upload.kind === "uploading";
 
-  async function start(file: File) {
+  /** A picked or dropped file waits for a yes before anything is sent */
+  async function pick(file: File) {
     // Check everything we can before spending the person's data
     const check = checkProposalFile(file, await readHeader(file));
-    if (!check.ok) return setUpload({ kind: "error", message: check.message });
+    // Cleared so the same file can be picked again after "Cancel"
+    if (input.current) input.current.value = "";
+    setUpload(check.ok ? { kind: "confirm", file } : { kind: "error", message: check.message });
+  }
 
+  async function send(file: File) {
     const abort = new AbortController();
     controller.current = abort;
     setUpload({ kind: "uploading", file, progress: 0 });
@@ -51,7 +59,6 @@ export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: 
       });
     } finally {
       controller.current = null;
-      if (input.current) input.current.value = "";
     }
   }
 
@@ -60,7 +67,7 @@ export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: 
     setDragging(false);
     if (busy) return;
     const file = event.dataTransfer.files[0];
-    if (file) void start(file);
+    if (file) void pick(file);
   }
 
   return (
@@ -75,14 +82,13 @@ export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: 
             version is the one judged.
           </p>
         </div>
-        <Countdown dueAt={state.dueAt} now={now} />
+        <Countdown dueAt={state.dueAt} now={now} remainingOnly />
       </div>
 
-      {state.early && state.canUpload && (
-        <p className="rounded-control bg-deep/60 p-4 text-small text-haze ring-1 ring-edge ring-inset">
-          You don&apos;t have to wait: you can upload now and replace it any time before{" "}
-          <strong className="font-semibold text-foam">{formatWhen(state.dueAt)}</strong>.
-        </p>
+      {state.canUpload && (
+        <div className="self-start max-sm:self-stretch">
+          <DownloadButton item={proposalTemplateFor(category)} label="Download proposal template" />
+        </div>
       )}
 
       <CurrentFile current={state.current} />
@@ -91,6 +97,14 @@ export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: 
 
       {state.canUpload && (
         <div className="flex flex-col gap-4">
+          {upload.kind === "confirm" ? (
+            <ConfirmUpload
+              file={upload.file}
+              replaces={state.current?.version}
+              onConfirm={() => void send(upload.file)}
+              onCancel={() => setUpload({ kind: "idle" })}
+            />
+          ) : (
           <div
             onDragEnter={(e) => {
               e.preventDefault();
@@ -129,18 +143,64 @@ export function ProposalPanel({ state, now }: { state: ProposalPanelState; now: 
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file) void start(file);
+                  if (file) void pick(file);
                 }}
               />
             </label>
           </div>
+          )}
 
-          <UploadStatus upload={upload} onAbort={() => controller.current?.abort()} onRetry={(file) => void start(file)} />
+          <UploadStatus upload={upload} onAbort={() => controller.current?.abort()} onRetry={(file) => void send(file)} />
         </div>
       )}
 
       {state.history.length > 0 && <History versions={state.history} />}
     </section>
+  );
+}
+
+/** The last look before the file leaves the device. Takes focus, so it is seen and announced */
+function ConfirmUpload({
+  file,
+  replaces,
+  onConfirm,
+  onCancel,
+}: {
+  file: File;
+  replaces?: number;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div
+      ref={(node) => node?.focus()}
+      tabIndex={-1}
+      role="group"
+      aria-labelledby="confirm-upload-title"
+      className="flex flex-col gap-4 rounded-panel border-2 border-mint bg-mint/10 p-5 outline-hidden"
+    >
+      <div className="flex flex-col gap-1">
+        <h3 id="confirm-upload-title" className="text-body-lg font-semibold text-foam">
+          Upload this proposal?
+        </h3>
+        <p className="text-small text-foam">
+          <span className="break-all font-semibold">{file.name}</span> ({formatBytes(file.size)})
+        </p>
+        <p className="text-small text-haze">
+          {replaces
+            ? `It will replace version ${replaces} as the one judged.`
+            : "You can replace it until the deadline."}
+        </p>
+      </div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button type="button" onClick={onConfirm}>
+          Upload proposal
+        </Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -194,7 +254,7 @@ function UploadStatus({
   onAbort: () => void;
   onRetry: (file: File) => void;
 }) {
-  if (upload.kind === "idle") return <p role="status" className="sr-only" />;
+  if (upload.kind === "idle" || upload.kind === "confirm") return <p role="status" className="sr-only" />;
 
   if (upload.kind === "uploading") {
     const percent = Math.round(upload.progress * 100);

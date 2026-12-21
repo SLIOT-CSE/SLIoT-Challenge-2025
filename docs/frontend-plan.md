@@ -123,7 +123,7 @@ A wide band right under the hero. **It changes with the competition's state**, r
 |---|---|---|
 | Before registration | Registration ends in (countdown), with the opening and closing dates | Register |
 | Registration open | Registration ends in (countdown), with the closing date | Register |
-| Proposal round | Proposal round is live: due 30 July, 11:59 PM | Submit proposal (→ team portal) · Download template |
+| Proposal round | Proposal round is live: due 30 July, 11:59 PM | Submit proposal (→ team portal) · Proposal templates (in the proposal notice) |
 | Shortlisting | Proposals are in. Shortlist announced on 20 August | Follow on WhatsApp |
 | Prototype round | Shortlisted teams: prototypes due 30 September | Submit prototype (→ team portal) |
 | After the finale | See you at SLIoT 2028 | Browse memories |
@@ -236,16 +236,18 @@ These follow the product side of the design system: same tokens and fonts, calme
 
 - **Login:** one field for the team code, formatted as you type (`SL27-XXXX-XXXX`). Plus "Forgot your code?", which asks for the leader email and gives the same neutral reply whether or not it exists.
 - **Dashboard:**
-  - **Status tracker:** Registered → Proposal → Shortlist → Prototype → Finals, with the current stage glowing. A not-shortlisted team's tracker stops at Shortlist. Finals lights up for `finalist` teams and is otherwise an upcoming milestone with the finale date.
+  - **Status tracker:** Registered → Proposal → Shortlist → Prototype → Finals, with the current stage glowing. A not-shortlisted team's tracker stops at Shortlist. Finals lights up for `finalist` teams and is otherwise an upcoming milestone with the finale date. During the proposal phase (no shortlist result yet and the proposal deadline ahead) it shows only Registered → Proposal, and the prototype panel is hidden.
   - **Team card:** members and institution.
   - **Proposal panel:**
+    - A download for the proposal template of the team's category (School, or University and Open). On the public page, a proposal notice under the hero (until the proposal deadline) offers both templates and, once the portal is open, "Submit your proposal"; it replaces the live callout during the proposal round. Each category card offers the delegate booklet.
     - A drag-and-drop zone that only accepts PDFs of at most 10 MB.
+    - A confirmation (file name and size) before anything is sent.
     - Upload progress.
     - The current file with version and time, plus earlier versions.
-    - The deadline countdown.
+    - The time remaining until the deadline (the date itself is read only by screen readers).
     - It locks after the deadline.
   - **Prototype panel:**
-    - Locked with an explanation until the team is shortlisted.
+    - Hidden during the proposal phase; then locked with an explanation until the team is shortlisted.
     - Once shortlisted: a YouTube link field with a live preview thumbnail when the link is valid, and its own deadline.
 - **States:** before the proposal round, uploading, upload failed, file too big or not a PDF, deadline passed, not shortlisted (a kind message with no prototype panel), shortlisted.
 

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { categoriesBackdrop, categoryArt } from "@/assets";
 import { categories, type Category } from "@/content/categories";
+import { delegateBooklet } from "@/content/downloads";
+import { DownloadButton } from "@/components/site/download-button";
 import { routes } from "@/content/navigation";
 import { TEAM_SIZE } from "@/lib/team-rules";
 import { Button } from "@/components/ui/button";
@@ -270,6 +272,7 @@ function CategoryCard({ category: c, index }: { category: Category; index: numbe
             >
               <Link href={`${routes.register}?category=${c.id}`}>{c.cta}</Link>
             </Button>
+            <DownloadButton item={delegateBooklet} label="Delegate booklet" />
             <TeamStrip institutions={c.institutions} />
           </div>
         </div>

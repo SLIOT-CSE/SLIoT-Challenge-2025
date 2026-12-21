@@ -13,15 +13,18 @@ const STATUS_TEXT: Record<TrackerStatus, string> = {
 };
 
 /** Registered → Proposal → Shortlist → Prototype → Finals, with the team's place glowing */
-export function StatusTracker({ stage, finaleAt }: { stage: TeamStage; finaleAt: string }) {
-  const steps = trackerFor(stage);
+export function StatusTracker({ stage, finaleAt, proposalOnly }: { stage: TeamStage; finaleAt: string; proposalOnly: boolean }) {
+  const steps = trackerFor(stage, proposalOnly);
 
   return (
     <nav aria-label="Your progress">
-      <ol className="grid grid-cols-5 gap-1 sm:gap-3">
+      <ol className={cn("grid gap-1 sm:gap-3", proposalOnly ? "mx-auto max-w-md grid-cols-2" : "grid-cols-5")}>
         {steps.map((step, i) => {
+          // In the proposal phase, step 2 is something to do now, not something to wait for
           const note =
-            step.id === "finals" && step.status === "upcoming" ? `Finale ${formatDayMonth(finaleAt)}` : STATUS_TEXT[step.status];
+            proposalOnly && step.id === "proposal" && step.status === "upcoming"
+              ? "Open now"
+              : step.id === "finals" && step.status === "upcoming" ? `Finale ${formatDayMonth(finaleAt)}` : STATUS_TEXT[step.status];
           return (
             <li
               key={step.id}
@@ -63,9 +66,10 @@ export function StatusTracker({ stage, finaleAt }: { stage: TeamStage; finaleAt:
               <span
                 className={cn(
                   "text-caption leading-tight font-semibold sm:text-small",
-                  step.status === "current" || step.status === "stopped"
-                    ? "max-sm:-mx-4 max-sm:whitespace-nowrap"
-                    : "max-sm:sr-only",
+                  !proposalOnly &&
+                    (step.status === "current" || step.status === "stopped"
+                      ? "max-sm:-mx-4 max-sm:whitespace-nowrap"
+                      : "max-sm:sr-only"),
                   step.status === "current" ? "text-foam" : step.status === "off" ? "text-haze/60" : "text-haze",
                 )}
               >

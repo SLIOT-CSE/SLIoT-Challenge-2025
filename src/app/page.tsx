@@ -5,6 +5,7 @@ import { LiveCallout } from "@/components/site/live-callout";
 import { About } from "@/components/site/about";
 import { Categories } from "@/components/site/categories";
 import { HowItWorks } from "@/components/site/how-it-works";
+import { ProposalNotice } from "@/components/site/proposal-notice";
 import { Timeline } from "@/components/site/timeline";
 import { Prizes } from "@/components/site/prizes";
 import { Memories } from "@/components/site/memories";
@@ -34,7 +35,9 @@ export default async function HomePage() {
       <SiteNav showTeamLogin={teamPortalOpen(now, deadlines)} />
       <main id="main" tabIndex={-1} className="outline-hidden">
         <Hero />
-        <LiveCallout stage={stage} now={now} deadlines={deadlines} />
+        <ProposalNotice now={now} deadlines={deadlines} />
+        {/* During the proposal round the notice above says it all */}
+        {stage !== "proposal" && <LiveCallout stage={stage} now={now} deadlines={deadlines} />}
         <About />
         <Categories />
         <HowItWorks />
