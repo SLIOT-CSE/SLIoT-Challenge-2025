@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/app/globals.css"
+        ],
+        "createdAt": "2026-12-21T15:04:58.319Z",
+        "reason": "Claude: false positive, radial-gradient draws the dot fill of the footer wordmark (.dot-fill/.dot-signal), not decorative gradient text"
+      }
+    ]
+  }
+}
