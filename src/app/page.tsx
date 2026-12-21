@@ -36,8 +36,10 @@ export default async function HomePage() {
       <main id="main" tabIndex={-1} className="outline-hidden">
         <Hero />
         <ProposalNotice now={now} deadlines={deadlines} />
-        {/* During the proposal round the notice above says it all */}
-        {stage !== "proposal" && <LiveCallout stage={stage} now={now} deadlines={deadlines} />}
+        {/* Once proposals are open the notice above says it all, even if registration still is */}
+        {stage !== "proposal" && !(stage === "registration" && teamPortalOpen(now, deadlines)) && (
+          <LiveCallout stage={stage} now={now} deadlines={deadlines} />
+        )}
         <About />
         <Categories />
         <HowItWorks />

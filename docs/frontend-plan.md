@@ -122,7 +122,7 @@ A wide band right under the hero. **It changes with the competition's state**, r
 | State | Headline | Actions |
 |---|---|---|
 | Before registration | Registration ends in (countdown), with the opening and closing dates | Register |
-| Registration open | Registration ends in (countdown), with the closing date | Register |
+| Registration open | Registration ends in (countdown), with the closing date. Hidden once proposal submissions open, even if registration is still open | Register |
 | Proposal round | Proposal round is live: due 30 July, 11:59 PM | Submit proposal (→ team portal) · Proposal templates (in the proposal notice) |
 | Shortlisting | Proposals are in. Shortlist announced on 20 August | Follow on WhatsApp |
 | Prototype round | Shortlisted teams: prototypes due 30 September | Submit prototype (→ team portal) |
