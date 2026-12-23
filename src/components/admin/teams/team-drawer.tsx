@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import { AlertCircle, Mail, Pencil } from "lucide-react";
+import { AlertCircle, Mail, Pencil, Trash2 } from "lucide-react";
 import { serverErrors, type ErrorMap, type FormValues } from "@/components/register/form";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -21,17 +21,18 @@ import {
 } from "@/lib/data";
 import { CATEGORY_LABELS } from "@/lib/team-rules";
 import { useAdminSession } from "../admin-session";
+import { DeleteTeamDialog } from "./delete-team-dialog";
 import { TeamDetails } from "./team-details";
 import { TeamEditForm } from "./team-edit-form";
-import { editErrors, isDirty, toEditInput, toFormValues } from "./team-edit";
+import { editErrors, isDirty, membershipChanges, toEditInput, toFormValues } from "./team-edit";
 
 const NETWORK_TEXT = "We couldn't reach the server. Check your connection and try again.";
 
 type Loaded = { detail: TeamDetail; trail: AuditEntryView[] };
 
 /**
- * A team over the table: its details, submissions and activity, and an edit mode for fixing
- * typos. Closing while there are unsaved edits asks first, and nothing closes mid-save.
+ * A team over the table: its details, submissions and activity, an edit mode for its details
+ * and members, and deletion. Closing while there are unsaved edits asks first, and nothing closes mid-save.
  */
 export function TeamDrawer({ team, onClose }: { team: TeamRow | null; onClose: () => void }) {
   const toast = useToast();
@@ -82,15 +83,21 @@ export function TeamDrawer({ team, onClose }: { team: TeamRow | null; onClose: (
   // Asking whether to throw edits away: because the drawer is closing, or because Cancel was pressed
   const [discard, setDiscard] = useState<null | "close" | "cancel">(null);
   const [sending, setSending] = useState(false);
+  // The team as it was when editing began, so a save over someone else's change is refused
+  const [base, setBase] = useState<{ values: FormValues; updatedAt: number } | null>(null);
+  const [confirmSave, setConfirmSave] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const editing = values !== null;
-  const initial = current ? toFormValues(current.detail) : null;
-  const dirty = editing && initial !== null && isDirty(initial, values);
+  const dirty = editing && base !== null && isDirty(base.values, values);
+  const membership = values && base ? membershipChanges(base.values, values) : null;
   const errors: ErrorMap = values ? { ...editErrors(values), ...serverErrs } : {};
 
   function startEditing() {
     if (!current) return;
-    setValues(toFormValues(current.detail));
+    const start = toFormValues(current.detail);
+    setValues(start);
+    setBase({ values: start, updatedAt: current.detail.updatedAt });
     setSubmitted(false);
     setServerErrs({});
     setBanner(null);
@@ -114,19 +121,25 @@ export function TeamDrawer({ team, onClose }: { team: TeamRow | null; onClose: (
     else closeNow();
   }
 
-  async function save() {
-    if (!values || !actor || !teamId || saving) return;
+  async function save(confirmed = false) {
+    if (!values || !base || !actor || !teamId || saving) return;
     setSubmitted(true);
     if (Object.keys(editErrors(values)).length > 0) {
       setBanner("Some details need fixing. They are marked below.");
       requestAnimationFrame(() => document.querySelector<HTMLElement>(`form[id="${formId}"] [aria-invalid="true"]`)?.focus());
       return;
     }
+    // Losing or replacing a person is asked about first
+    if (!confirmed && membership && (membership.removed.length > 0 || membership.newLeader !== null)) {
+      setConfirmSave(true);
+      return;
+    }
 
+    setConfirmSave(false);
     setSaving(true);
     setBanner(null);
     try {
-      const result = await updateTeam(teamId, toEditInput(values), actor);
+      const result = await updateTeam(teamId, { ...toEditInput(values), expectedUpdatedAt: base.updatedAt }, actor);
       if (result.ok) {
         const n = result.data.changes.length;
         toast({
@@ -235,13 +248,57 @@ export function TeamDrawer({ team, onClose }: { team: TeamRow | null; onClose: (
                 // A server complaint is about what was sent; once it changes, only local checks apply
                 if (Object.keys(serverErrs).length > 0) setServerErrs({});
               }}
-              onSubmit={save}
+              onSubmit={() => save()}
             />
           </div>
         ) : (
-          <TeamDetails team={current.detail} trail={trail} />
+          <div className="flex flex-col gap-8">
+            <TeamDetails team={current.detail} trail={trail} />
+            <section aria-label="Delete this team" className="flex flex-col items-start gap-3 border-t border-edge pt-6">
+              <p className="text-small text-haze">Deleting removes the team, its members and submissions. It can&apos;t be undone.</p>
+              <Button variant="danger" size="sm" onClick={() => setDeleting(true)}>
+                <Trash2 aria-hidden="true" className="size-4" />
+                Delete team
+              </Button>
+            </section>
+          </div>
         )}
       </Drawer>
+
+      {current && (
+        <DeleteTeamDialog
+          team={current.detail}
+          open={deleting}
+          onOpenChange={setDeleting}
+          onDeleted={() => {
+            setDeleting(false);
+            closeNow();
+          }}
+        />
+      )}
+
+      <Dialog
+        open={confirmSave}
+        onOpenChange={setConfirmSave}
+        title="Change who is in this team?"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setConfirmSave(false)}>
+              Keep editing
+            </Button>
+            <Button onClick={() => save(true)}>Save changes</Button>
+          </>
+        }
+      >
+        {membership && (
+          <ul className="flex flex-col gap-2 text-small text-haze">
+            {membership.removed.length > 0 && <li>Removed: {membership.removed.join(", ")}</li>}
+            {membership.added.length > 0 && <li>Added: {membership.added.join(", ")}</li>}
+            {membership.newLeader !== null && <li>{membership.newLeader} becomes the team leader and gets the team&apos;s emails.</li>}
+            {membership.removed.length > 0 && <li>Anyone removed still knows the team code.</li>}
+          </ul>
+        )}
+      </Dialog>
 
       <Dialog
         open={discard !== null}

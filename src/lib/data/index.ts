@@ -71,6 +71,7 @@ export const adminLogin = write(actions.adminLogin);
 export const adminLogout = write(actions.adminLogout);
 export const getCurrentAdmin = read(actions.getCurrentAdmin);
 export const updateTeam = write(actions.updateTeam);
+export const deleteTeam = write(actions.deleteTeam);
 export const resendCode = write(actions.resendCode);
 export const exportTeamsCsv = write(actions.exportTeamsCsv);
 export const exportToSheets = write(actions.exportToSheets);

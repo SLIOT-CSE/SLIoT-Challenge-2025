@@ -406,7 +406,8 @@ Teams can replace the proposal any number of times until the deadline. The newes
 |---|---|---|
 | Big team table: all teams with code, name, category, institution, leader, member count, stage, proposal link, video link, dates; expand a row to see every member. Sort, filter by category/stage/institution, search (team, member name, email, NIC), choose columns | ✓ | ✓ |
 | Team detail: full info, submission history, audit trail | ✓ | ✓ |
-| Edit team details (fix typos) | ✓ | ✓ |
+| Edit team details; add, remove or change the leader (1–5 members, registration rules apply) | ✓ | ✓ |
+| Delete a team (see 6.6b) | ✓ | ✓ |
 | See each team's shortlist result (after the shortlist is finalised) | ✓ | ✓ |
 | Shortlisting page: mark teams, finalise, reopen (see 6.6) | | ✓ |
 | Resend a team's code email | ✓ | ✓ |
@@ -452,9 +453,11 @@ Added during step O. A lighter process than the shortlist, because it is smaller
 4. A finalist sees "Finals" lit in the team portal's status tracker, with the finale date. A finalist can no longer replace the prototype link.
 5. If the shortlist is re-finalised, a finalist who is still ticked stays a finalist; one who is unticked becomes `not_shortlisted`.
 
-### 6.6b Removing test teams
+### 6.6b Deleting teams
 
-Added 2026-11-27, for test registrations on the live site. The dashboard has no delete. On the server, `pnpm team:delete <code> ...` lists what would go; with `--yes` it saves a copy of the database beside the original, then deletes the teams with their members, submissions, emails and sessions in one transaction, and adds `team.deleted` to the audit log. A team that is in a finalised shortlist is refused. Proposal files in Drive are removed by hand (the script prints the links), and the Sheet is exported again.
+Any organizer can delete a team from its drawer on the Teams page by typing the team code (added 2026-12-23). No copy of the database is made, so the `team.deleted` audit entry keeps the team's details and members, including personal data. A team that is in a finalised shortlist is refused.
+
+For test registrations there is also a server command (added 2026-11-27): `pnpm team:delete <code> ...` lists what would go; with `--yes` it saves a copy of the database beside the original, then deletes the teams with their members, submissions, emails and sessions in one transaction, and adds `team.deleted` to the audit log. A team that is in a finalised shortlist is refused. Proposal files in Drive are removed by hand (the script prints the links), and the Sheet is exported again.
 
 ### 6.7 Exports
 
