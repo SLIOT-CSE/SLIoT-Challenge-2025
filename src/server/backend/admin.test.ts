@@ -28,6 +28,7 @@ function editFrom(team: TeamRow, over: Partial<TeamEditInput> = {}): TeamEditInp
     institutionName: team.institutionName ?? undefined,
     institutionIsOther: team.institutionIsOther,
     members: team.members.map((m) => ({
+      id: m.id,
       fullName: m.fullName,
       whatsapp: m.whatsapp,
       email: m.email,
@@ -137,6 +138,58 @@ describe("teams", () => {
     const edit = editFrom(team);
     [edit.members[0].email, edit.members[1].email] = [edit.members[1].email, edit.members[0].email];
     expect((await b.updateTeam(team.id, edit)).ok).toBe(true);
+  });
+
+  it("adds, removes and changes the leader, and records each", async () => {
+    const b = await signedIn(ADMIN1);
+    const find = async () => (await b.listTeams()).find((t) => t.name === "Coral Code")!;
+    const team = await find();
+    const [leader, second] = team.members;
+
+    const edit = editFrom(team);
+    edit.members = [edit.members[1], { ...edit.members[0], id: undefined, fullName: "New Person", email: "new.person@example.lk", nic: "200012345678" }];
+    const r = await b.updateTeam(team.id, edit);
+    expect(r.ok && r.data.changes.map((c) => c.field)).toEqual(expect.arrayContaining(["memberAdded", "memberRemoved", "leader"]));
+    const after = await find();
+    expect(after.members.map((m) => [m.position, m.fullName])).toEqual([
+      [1, second.fullName],
+      [2, "New Person"],
+    ]);
+    expect(after.members[0].id).toBe(second.id);
+    expect(after.members.some((m) => m.id === leader.id)).toBe(false);
+  });
+
+  it("refuses too many members, none, or a member the team doesn't have", async () => {
+    const b = await signedIn(ADMIN1);
+    const team = (await b.listTeams()).find((t) => t.name === "Coral Code")!;
+    const six = editFrom(team);
+    while (six.members.length < 6) {
+      const i = six.members.length;
+      six.members.push({ ...six.members[0], id: undefined, email: `extra${i}@example.lk`, nic: `20001234560${i}` });
+    }
+    expect(await b.updateTeam(team.id, six)).toMatchObject({ ok: false, error: { code: "invalid_input" } });
+    expect(await b.updateTeam(team.id, editFrom(team, { members: [] }))).toMatchObject({ ok: false, error: { code: "invalid_input" } });
+
+    const stranger = editFrom(team);
+    stranger.members[0].id = 999999;
+    expect(await b.updateTeam(team.id, stranger)).toMatchObject({ ok: false, error: { code: "edit_conflict" } });
+    expect((await b.listTeams()).find((t) => t.id === team.id)!.members).toEqual(team.members);
+  });
+
+  it("deletes a team for any organizer once the code is typed, keeping a record", async () => {
+    const b = await signedIn(ADMIN1);
+    const listed = new Set(db.select().from(schema.shortlistFinalisations).all().flatMap((f) => f.teamIds));
+    const [team, shortlisted] = [false, true].map((wanted) => db.select().from(schema.teams).all().find((t) => listed.has(t.id) === wanted)!);
+
+    expect(await b.deleteTeam(team.id, "SL27-0000-0000")).toMatchObject({ ok: false, error: { code: "confirmation_required" } });
+    expect(await b.deleteTeam(shortlisted.id, shortlisted.code)).toMatchObject({ ok: false, error: { code: "not_allowed" } });
+    expect(await browser(db, fake, "10.9.9.9").deleteTeam(team.id, team.code)).toMatchObject({ ok: false, error: { code: "forbidden" } });
+
+    expect(await b.deleteTeam(team.id, team.code.toLowerCase())).toEqual({ ok: true, data: null });
+    expect(await b.getTeam(team.id)).toBeNull();
+    const [entry] = await b.getAuditLog({ targetType: "team", targetId: String(team.id) });
+    expect(entry).toMatchObject({ action: "team.deleted", actorName: "Sample Admin One", details: { code: team.code } });
+    expect((entry.details as { record: { members: unknown[] } }).record.members.length).toBeGreaterThan(0);
   });
 
   it("emails the code again and records who asked", async () => {

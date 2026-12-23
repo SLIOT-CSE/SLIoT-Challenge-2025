@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateSampleState } from "@/lib/data/fixtures/sample-state";
 import type { TeamDetail } from "@/lib/data";
-import { editErrors, isDirty, toEditInput, toFormValues } from "./team-edit";
+import { editErrors, isDirty, makeLeader, membershipChanges, toEditInput, toFormValues } from "./team-edit";
 
 function detailOf(name: string): TeamDetail {
   const s = generateSampleState();
@@ -46,6 +46,18 @@ describe("team edit form values", () => {
     const edited = { ...values, name: "" };
     expect(isDirty(values, edited)).toBe(true);
     expect(editErrors(edited).name).toBeTruthy();
+  });
+
+  it("keeps member ids through a leader change and names who joins and leaves", () => {
+    const values = toFormValues(detailOf("Wave Riders"));
+    const [first, second] = values.members;
+    const swapped = makeLeader(values, 1);
+    expect(toEditInput(swapped).members.map((m) => m.id).slice(0, 2)).toEqual([second.id, first.id]);
+    expect(membershipChanges(values, swapped)).toEqual({ added: [], removed: [], newLeader: second.fullName });
+
+    const changed = { ...values, members: [first, { ...second, id: undefined, fullName: "New Person" }] };
+    expect(membershipChanges(values, changed)).toMatchObject({ added: ["New Person"], newLeader: null });
+    expect(membershipChanges(values, changed).removed).toHaveLength(2);
   });
 
   it("sends the same shape as registration without the category", () => {

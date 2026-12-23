@@ -35,6 +35,7 @@ export function fieldLabel(field: string): string {
     registrationCloses: "Registration closes",
     proposalDue: "Proposals due",
     prototypeDue: "Prototypes due",
+    leader: "Team leader",
   };
   const member = /^member(\d)\.(.+)$/.exec(field);
   if (member) {
@@ -77,12 +78,18 @@ export function describeAudit(entry: AuditEntryView): AuditDescription {
       return plain(`${actor} emailed the team code to the team leader again`);
     case "email.retried":
       return plain(`${actor} queued ${plural(countOf(entry), "email")} to be sent again`);
-    case "team.deleted":
-      return plain(`The team${typeof d?.name === "string" ? ` “${d.name}”` : ""} was deleted on the server`);
+    case "team.deleted": {
+      const team = typeof d?.name === "string" ? ` “${d.name}”` : "";
+      return plain(entry.actorType === "admin" ? `${actor} deleted the team${team}` : `The team${team} was deleted on the server`);
+    }
     case "team.edited":
       return {
         text: `${actor} edited the team's details`,
-        detail: changesOf(entry).map((c) => `${fieldLabel(c.field)}: ${show(c.from)} → ${show(c.to)}`),
+        detail: changesOf(entry).map((c) => {
+          if (c.field === "memberAdded") return `Added ${c.to}`;
+          if (c.field === "memberRemoved") return `Removed ${c.from}`;
+          return `${fieldLabel(c.field)}: ${show(c.from)} → ${show(c.to)}`;
+        }),
       };
     case "proposal.uploaded":
       return plain(`The team uploaded proposal version ${d?.version ?? "?"}`);

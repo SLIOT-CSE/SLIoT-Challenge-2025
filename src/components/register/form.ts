@@ -15,6 +15,8 @@ export const STEP_LABEL: Record<StepId, string> = {
 };
 
 export interface MemberValues {
+  /** Only in the organizers' edit form: the member already in the team */
+  id?: number;
   fullName: string;
   whatsapp: string;
   email: string;

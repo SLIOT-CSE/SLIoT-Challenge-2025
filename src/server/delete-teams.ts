@@ -3,8 +3,8 @@ import { normaliseTeamCode } from "@/lib/team-code";
 import type { Db } from "./db/client";
 import * as schema from "./db/schema";
 
-// Removes teams by code, for test registrations made on the live site (`pnpm team:delete`).
-// The dashboard has no delete on purpose; this runs only for someone with access to the server.
+// Removes teams by code: from the team drawer in the dashboard, and on the server with
+// `pnpm team:delete`.
 
 export interface TeamToDelete {
   id: number;
@@ -56,17 +56,35 @@ export function planDeletion(db: Db, codes: string[]): DeletionPlan {
   return problems.length > 0 ? { ok: false, problems } : { ok: true, teams };
 }
 
+/** The organizer deleting from the dashboard. Without one, it was the server command */
+export interface DeletedBy {
+  adminId: number;
+  ip: string | null;
+}
+
 /**
  * Deletes the teams with their members, submissions, emails (so a waiting one is never sent)
  * and sessions, in one transaction. The audit log keeps its history and records the deletion.
  */
-export function deleteTeams(db: Db, codes: string[], now: number = Date.now()): DeletionPlan {
+export function deleteTeams(db: Db, codes: string[], now: number = Date.now(), by?: DeletedBy): DeletionPlan {
   return db.transaction(
     () => {
       // Checked again here, in case something changed since the preview
       const plan = planDeletion(db, codes);
       if (!plan.ok) return plan;
       const ids = plan.teams.map((t) => t.id);
+      // From the dashboard no copy of the database is made, so the audit entry keeps enough to
+      // rebuild a team by hand
+      const records = new Map(
+        by
+          ? ids.map((id) => {
+              const team = db.select().from(schema.teams).where(eq(schema.teams.id, id)).get()!;
+              const members = db.select().from(schema.members).where(eq(schema.members.teamId, id)).orderBy(asc(schema.members.position)).all();
+              const { category, institutionName, stage, createdAt } = team;
+              return [id, { category, institutionName, stage, createdAt, members }] as const;
+            })
+          : [],
+      );
       db.delete(schema.sessions).where(and(eq(schema.sessions.subjectType, "team"), inArray(schema.sessions.subjectId, ids))).run();
       db.delete(schema.emailOutbox).where(inArray(schema.emailOutbox.teamId, ids)).run();
       // Members and submissions go with their team (ON DELETE CASCADE)
@@ -74,11 +92,17 @@ export function deleteTeams(db: Db, codes: string[], now: number = Date.now()): 
       for (const team of plan.teams) {
         db.insert(schema.auditLog)
           .values({
-            actorType: "system",
+            actorType: by ? "admin" : "system",
+            actorId: by?.adminId ?? null,
+            ip: by?.ip ?? null,
             action: "team.deleted",
             targetType: "team",
             targetId: String(team.id),
-            details: { code: team.code, name: team.name, via: "pnpm team:delete" },
+            details: {
+              code: team.code,
+              name: team.name,
+              ...(by ? { record: records.get(team.id) } : { via: "pnpm team:delete" }),
+            },
             createdAt: now,
           })
           .run();

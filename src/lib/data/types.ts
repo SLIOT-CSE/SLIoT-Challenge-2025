@@ -159,8 +159,10 @@ export interface TeamEditInput {
   /** School and University teams: the one institution for every member */
   institutionName?: string;
   institutionIsOther?: boolean;
-  /** Same number of members as the team has: edits can't add or remove people */
+  /** One to five, the leader first. Members left out are removed */
   members: {
+    /** The member being kept or changed; absent for a new person */
+    id?: number;
     fullName: string;
     whatsapp: string;
     email: string;

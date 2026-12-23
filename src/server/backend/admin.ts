@@ -23,9 +23,11 @@ import type {
   TeamFilter,
   TeamRow,
 } from "@/lib/data/types";
+import { normaliseTeamCode } from "@/lib/team-code";
 import { decoyHash, hashPassword, verifyPassword } from "../auth/passwords";
 import { createSession, deleteSession, deleteSubjectSessions, SESSION_COOKIE, SESSION_TTL_MS } from "../auth/sessions";
 import * as schema from "../db/schema";
+import { deleteTeams } from "../delete-teams";
 import { readDeadlines, readShortlistState, SETTING_KEYS, writeDeadlines, writeSetting } from "../settings";
 import {
   auditView,
@@ -373,9 +375,10 @@ export function adminBackend(ctx: RequestContext) {
     // ---- Editing teams ----
 
     /**
-     * Fixes typos in a team: its name, institution and each member's details. Not the code,
-     * category, stage or number of members. Runs the registration rules, including one team per
-     * person. `expectedUpdatedAt`, when sent, refuses the edit if someone else saved first.
+     * Changes a team's name, institution and members: fix details, add, remove, or pick another
+     * leader (the first member listed). Not the code, category or stage. Runs the registration
+     * rules, including one team per person. `expectedUpdatedAt`, when sent, refuses the edit if
+     * someone else saved first.
      */
     async updateTeam(
       teamId: number,
@@ -390,7 +393,11 @@ export function adminBackend(ctx: RequestContext) {
         return fail("edit_conflict", "Someone else changed this team while you were editing. Close and open it again to see their changes.");
       }
       const current = teamDetail(ctx.db, team, viewer(auth.data)).members;
-      if (edit.members.length !== current.length) return fail("invalid_input", "Members can't be added or removed here.");
+      // A member sent with an id is one the team already has; without one, a new person
+      const ids = edit.members.flatMap((m) => (m.id === undefined ? [] : [m.id]));
+      if (new Set(ids).size !== ids.length || ids.some((id) => !current.some((m) => m.id === id))) {
+        return fail("edit_conflict", "This team's members have changed. Close and open it again to see them.");
+      }
 
       const parsed = registrationInputSchema.safeParse({
         name: edit.name,
@@ -413,9 +420,11 @@ export function adminBackend(ctx: RequestContext) {
       diff("name", team.name, data.name);
       diff("institutionName", team.institutionName, data.institutionName);
       diff("institutionIsOther", yesNo(team.institutionIsOther), yesNo(data.institutionIsOther));
-      current.forEach((m, i) => {
-        const next = data.members[i];
-        const at = `member${m.position}`;
+      const described = (m: { fullName: string; email: string }) => `${m.fullName} (${m.email})`;
+      data.members.forEach((next, i) => {
+        const m = current.find((c) => c.id === edit.members[i].id);
+        if (!m) return diff("memberAdded", null, described(next));
+        const at = `member${next.position}`;
         diff(`${at}.fullName`, m.fullName, next.fullName);
         diff(`${at}.whatsapp`, m.whatsapp, next.whatsapp);
         diff(`${at}.email`, m.email, next.email);
@@ -427,6 +436,8 @@ export function adminBackend(ctx: RequestContext) {
           diff(`${at}.institutionIsOther`, yesNo(m.institutionIsOther), yesNo(next.institutionIsOther));
         }
       });
+      for (const m of current) if (!ids.includes(m.id)) diff("memberRemoved", described(m), null);
+      if (edit.members[0].id !== current[0].id) diff("leader", current[0].fullName, data.members[0].fullName);
       if (changes.length === 0) return ok({ changes });
 
       const at = now();
@@ -437,23 +448,12 @@ export function adminBackend(ctx: RequestContext) {
               .set({ name: data.name, institutionName: data.institutionName, institutionIsOther: data.institutionIsOther, updatedAt: at })
               .where(eq(schema.teams.id, teamId))
               .run();
-            // Two passes, so swapping emails between two members of the team doesn't trip the unique index
-            for (const m of current) {
-              tx.update(schema.members).set({ email: `swap-${m.id}@invalid`, nic: null }).where(eq(schema.members.id, m.id)).run();
-            }
-            current.forEach((m, i) => {
-              const next = data.members[i];
-              tx.update(schema.members)
-                .set({
-                  fullName: next.fullName,
-                  whatsapp: next.whatsapp,
-                  email: next.email,
-                  nic: next.nic,
-                  institutionType: next.institutionType,
-                  institutionName: next.institutionName,
-                  institutionIsOther: next.institutionIsOther,
-                })
-                .where(eq(schema.members.id, m.id))
+            // Written again from scratch, so moving emails or positions between members never trips
+            // a unique index. Members who stay keep their id
+            tx.delete(schema.members).where(eq(schema.members.teamId, teamId)).run();
+            data.members.forEach((next, i) => {
+              tx.insert(schema.members)
+                .values({ ...next, teamId, id: edit.members[i].id })
                 .run();
             });
             record(tx, ctx, at, by(auth.data), "team.edited", { type: "team", id: teamId }, { changes });
@@ -504,6 +504,19 @@ export function adminBackend(ctx: RequestContext) {
         );
         return ok({ count: unsent.length });
       });
+    },
+
+    /** Removes a team and everything it has. The team code, typed again, confirms it */
+    async deleteTeam(teamId: number, typedCode: string, _actor?: AdminActor): Promise<Result<null>> {
+      const auth = authorise(ctx, "any");
+      if (!auth.ok) return auth;
+      const team = findTeam(ctx.db, teamId);
+      if (!team) return fail("not_found", "That team doesn't exist.");
+      if (normaliseTeamCode(typedCode) !== team.code) return fail("confirmation_required", "Type the team code exactly to delete the team.");
+      const result = deleteTeams(ctx.db, [team.code], now(), { adminId: auth.data.id, ip: ctx.ip });
+      // The only thing that can stop it here is a finalised shortlist
+      if (!result.ok) return fail("not_allowed", "This team is in a finalised shortlist, so it can't be deleted.");
+      return ok(null);
     },
 
     /** Emails the team code to the leader again */

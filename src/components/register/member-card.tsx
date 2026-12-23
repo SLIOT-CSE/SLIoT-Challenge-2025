@@ -16,6 +16,7 @@ export function MemberCard({
   touch,
   onChange,
   onRemove,
+  onMakeLeader,
 }: {
   index: number;
   member: MemberValues;
@@ -24,6 +25,8 @@ export function MemberCard({
   touch: (field: string) => void;
   onChange: (patch: Partial<MemberValues>) => void;
   onRemove?: () => void;
+  /** The organizers' edit form only */
+  onMakeLeader?: () => void;
 }) {
   const isLeader = index === 0;
   const open = category === "open";
@@ -31,7 +34,7 @@ export function MemberCard({
   return (
     <fieldset data-member={index} className="flex flex-col gap-5 rounded-panel bg-deep/40 p-5 ring-1 ring-edge ring-inset sm:p-6">
       <legend className="sr-only">{isLeader ? "Member 1, team leader" : `Member ${index + 1}`}</legend>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="flex items-center gap-3 text-title font-semibold text-foam">
           Member {index + 1}
           {isLeader && (
@@ -40,13 +43,21 @@ export function MemberCard({
             </span>
           )}
         </h3>
-        {onRemove && (
-          <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
-            <X aria-hidden="true" className="size-4" />
-            Remove
-            <span className="sr-only"> member {index + 1}</span>
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-1">
+          {onMakeLeader && (
+            <Button type="button" variant="ghost" size="sm" onClick={onMakeLeader}>
+              Make leader
+              <span className="sr-only">: member {index + 1}</span>
+            </Button>
+          )}
+          {onRemove && (
+            <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
+              <X aria-hidden="true" className="size-4" />
+              Remove
+              <span className="sr-only"> member {index + 1}</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">

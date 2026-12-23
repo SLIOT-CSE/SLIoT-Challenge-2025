@@ -6,6 +6,7 @@ import type { TeamDetail, TeamEditInput } from "@/lib/data";
 
 export function toFormValues(team: TeamDetail): FormValues {
   const members: MemberValues[] = team.members.map((m) => ({
+    id: m.id,
     fullName: m.fullName,
     whatsapp: m.whatsapp,
     email: m.email,
@@ -30,7 +31,25 @@ export function toEditInput(values: FormValues): TeamEditInput {
     name: input.name,
     institutionName: input.institutionName,
     institutionIsOther: input.institutionIsOther,
-    members: input.members,
+    // The schema's input has no ids, so put them back, position by position
+    members: input.members.map((m, i) => ({ ...m, id: values.members[i].id })),
+  };
+}
+
+/** Moves a member to the front, which makes them the team leader */
+export function makeLeader(values: FormValues, index: number): FormValues {
+  const chosen = values.members[index];
+  if (!chosen || index === 0) return values;
+  return { ...values, members: [chosen, ...values.members.filter((_, i) => i !== index)] };
+}
+
+/** Who joins, who leaves and who takes over, to confirm before saving */
+export function membershipChanges(before: FormValues, after: FormValues) {
+  const name = (m: MemberValues) => m.fullName.trim() || m.email.trim();
+  return {
+    added: after.members.filter((m) => m.id === undefined).map(name),
+    removed: before.members.filter((m) => !after.members.some((n) => n.id === m.id)).map(name),
+    newLeader: after.members[0].id === before.members[0].id && after.members[0].id !== undefined ? null : name(after.members[0]),
   };
 }
 

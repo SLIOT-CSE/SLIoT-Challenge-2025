@@ -76,7 +76,9 @@ For the organizers running the live site. Written 2026-11-27, the day registrati
 | Team lost its code | **Teams** → the team → resend code (sends the same code to the leader) |
 | Wrong leader email | Correct it under **Teams**, then resend the code |
 | Failed emails | **Emails** → fix the cause shown → **Retry**. A retry uses the original address |
-| Delete a test team | On the server, below |
+| Add or remove a member, or change the leader | **Teams** → the team → **Edit details**. A removed member still knows the team code; emails already waiting go to the old leader |
+| Delete a team | **Teams** → the team → **Delete team**, then remove its Drive files and export to Sheets again. Shortlisted teams can't be deleted |
+| Delete several test teams | On the server, below (saves a copy of the database first) |
 
 ```bash
 cd /var/www/sliot/SLIoT-Challenge-2025

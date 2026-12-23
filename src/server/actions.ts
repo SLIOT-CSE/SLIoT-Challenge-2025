@@ -60,6 +60,9 @@ export async function getCurrentAdmin() { return (await b()).getCurrentAdmin(); 
 export async function updateTeam(teamId: number, edit: TeamEditInput & { expectedUpdatedAt?: number }, actor?: AdminActor) {
   return (await b()).updateTeam(teamId, edit, actor);
 }
+export async function deleteTeam(teamId: number, typedCode: string, actor?: AdminActor) {
+  return (await b()).deleteTeam(teamId, typedCode, actor);
+}
 export async function resendCode(teamId: number, actor?: AdminActor) { return (await b()).resendCode(teamId, actor); }
 export async function exportTeamsCsv(teamIds: number[] | undefined, actor?: AdminActor) {
   return (await b()).exportTeamsCsv(teamIds, actor);

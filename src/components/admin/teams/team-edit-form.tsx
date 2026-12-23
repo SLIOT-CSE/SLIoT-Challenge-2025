@@ -1,16 +1,19 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Plus } from "lucide-react";
 import { MemberCard } from "@/components/register/member-card";
 import { SchoolField, UniversityField } from "@/components/register/institution-fields";
-import type { ErrorMap, FormValues, MemberValues } from "@/components/register/form";
+import { addMember, canAddMember, removeMember, type ErrorMap, type FormValues, type MemberValues } from "@/components/register/form";
+import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { makeLeader } from "./team-edit";
 
 /**
- * The fields of a team an organizer may fix: name, institution and each member's details. The
- * category and the number of members are fixed. Errors show once a field has been left or a
- * save was tried, the same as on the registration form.
+ * What an organizer may change in a team: name, institution, and who is in it. Members can be
+ * added, removed (not the leader: pick another first) and made leader. The category is fixed.
+ * Errors show once a field has been left or a save was tried, as on the registration form.
  */
 export function TeamEditForm({
   id,
@@ -38,6 +41,12 @@ export function TeamEditForm({
 
   const patchMember = (index: number, patch: Partial<MemberValues>) =>
     onChange({ ...values, members: values.members.map((m, i) => (i === index ? { ...m, ...patch } : m)) });
+
+  // Field paths are by position, so once members move, forget which ones had been left
+  const rearrange = (next: FormValues) => {
+    setTouched(new Set());
+    onChange(next);
+  };
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -81,15 +90,24 @@ export function TeamEditForm({
 
       {values.members.map((member, index) => (
         <MemberCard
-          key={index}
+          key={member.id ?? `new-${index}`}
           index={index}
           member={member}
           category={category}
           error={(field) => shown(`members.${index}.${field}`)}
           touch={(field) => touch(`members.${index}.${field}`)}
           onChange={(patch) => patchMember(index, patch)}
+          onRemove={index === 0 ? undefined : () => rearrange(removeMember(values, index))}
+          onMakeLeader={index === 0 ? undefined : () => rearrange(makeLeader(values, index))}
         />
       ))}
+
+      {canAddMember(values) && (
+        <Button type="button" variant="secondary" className="self-start max-sm:self-stretch" onClick={() => onChange(addMember(values))}>
+          <Plus aria-hidden="true" className="size-4" />
+          Add member
+        </Button>
+      )}
     </form>
   );
 }
